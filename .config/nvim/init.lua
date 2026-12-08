@@ -499,6 +499,7 @@ local lazy_plugins = {
 		opts = {}
 	},
 	{ 'nvim-treesitter/nvim-treesitter',
+		enabled = false, -- BUG: autocommand on cursor move throws every time
 		-- TODO: only load this if tree-sitter is installed
 		--dependencies = "windwp/nvim-ts-autotag",
 		main = 'nvim-treesitter.configs',
