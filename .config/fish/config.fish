@@ -42,43 +42,46 @@ set -q XDG_BIN_HOME; or set -x XDG_BIN_HOME "$HOME/.local/bin"
 
 # Below, we force things to use XDG locations, if possible.
 
-set -x GOPATH "$XDG_DATA_HOME/go"
-_migrate_old_path "$HOME/go/" "$GOPATH"
-set -x GOBIN "$XDG_BIN_HOME"
-_migrate_old_path "$GOPATH/bin/" "$GOBIN"
+if status is-login
+	set -x GOPATH "$XDG_DATA_HOME/go"
+	_migrate_old_path "$HOME/go/" "$GOPATH"
+	set -x GOBIN "$XDG_BIN_HOME"
+	_migrate_old_path "$GOPATH/bin/" "$GOBIN"
 
-set -x CARGO_HOME "$XDG_DATA_HOME/cargo"
-_migrate_old_path "$HOME/.cargo/" "$CARGO_HOME"
-if command -q cargo
-	fish_add_path "$CARGO_HOME/bin"
+	set -x CARGO_HOME "$XDG_DATA_HOME/cargo"
+	_migrate_old_path "$HOME/.cargo/" "$CARGO_HOME"
+	if command -q cargo
+		fish_add_path "$CARGO_HOME/bin"
+	end
+
+	set -x RUSTUP_HOME "$XDG_DATA_HOME/rustup"
+	_migrate_old_path "$HOME/.rustup/" "$RUSTUP_HOME"
+
+	# Luarocks stupidly doesn't support XDG and isn't ENV-configurable.
+	if command -q luarocks
+		fish_add_path "$HOME/.luarocks/bin"
+	end
+
+	if command -q pnpm
+		fish_add_path "$XDG_DATA_HOME/pnpm/bin"
+	end
+
+	set -x WASMTIME_HOME "$XDG_DATA_HOME/wasmtime"
+	_migrate_old_path "$HOME/.wasmtime/" "$WASMTIME_HOME"
+	if command -q wasmtime
+		fish_add_path "$WASMTIME_HOME/bin"
+	end
+
+	set -x GEM_HOME "$XDG_DATA_HOME/gem"
+	_migrate_old_path "$HOME/.gem/" "$GEM_HOME"
+	if command -q gem
+		fish_add_path "$GEM_HOME/bin"
+	end
+
+	_migrate_old_path "$HOME/.bin/" "$XDG_BIN_HOME"
+	_migrate_old_path "$HOME/bin/" "$XDG_BIN_HOME"
 end
 
-set -x RUSTUP_HOME "$XDG_DATA_HOME/rustup"
-_migrate_old_path "$HOME/.rustup/" "$RUSTUP_HOME"
-
-# Luarocks stupidly doesn't support XDG and isn't ENV-configurable.
-if command -q luarocks
-	fish_add_path "$HOME/.luarocks/bin"
-end
-
-if command -q pnpm
-	fish_add_path "$XDG_DATA_HOME/pnpm/bin"
-end
-
-set -x WASMTIME_HOME "$XDG_DATA_HOME/wasmtime"
-_migrate_old_path "$HOME/.wasmtime/" "$WASMTIME_HOME"
-if command -q wasmtime
-	fish_add_path "$WASMTIME_HOME/bin"
-end
-
-set -x GEM_HOME "$XDG_DATA_HOME/gem"
-_migrate_old_path "$HOME/.gem/" "$GEM_HOME"
-if command -q gem
-	fish_add_path "$GEM_HOME/bin"
-end
-
-_migrate_old_path "$HOME/.bin/" "$XDG_BIN_HOME"
-_migrate_old_path "$HOME/bin/" "$XDG_BIN_HOME"
 fish_add_path "$XDG_BIN_HOME"
 
 fish_add_path /home/linuxbrew/.linuxbrew/bin
